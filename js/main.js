@@ -74,16 +74,34 @@ function shuffleArray(items) {
 }
 
 const LEVEL_CONFIGS = {
-  2: [
-    { label: "Hydrogen", targetSymbol: "H", targetProperty: "Gas • Valence 1" },
-    { label: "Oxygen", targetSymbol: "O", targetProperty: "Gas • Valence 2" },
-    { label: "Iron", targetSymbol: "Fe", targetProperty: "Solid • Valence 3" },
-  ],
-  3: [
-    { label: "Carbon", targetSymbol: "C", targetProperty: "Solid • Valence 4" },
-    { label: "Chlorine", targetSymbol: "Cl", targetProperty: "Gas • Valence 1" },
-    { label: "Calcium", targetSymbol: "Ca", targetProperty: "Solid • Valence 2" },
-  ],
+  2: {
+    targets: [
+      { label: "Hydrogen", targetSymbol: "H", targetProperty: "Gas • Valence 1" },
+      { label: "Oxygen", targetSymbol: "O", targetProperty: "Gas • Valence 2" },
+      { label: "Iron", targetSymbol: "Fe", targetProperty: "Solid • Valence 3" },
+    ],
+    extraProperties: [],
+  },
+  3: {
+    targets: [
+      {
+        label: "Carbon",
+        targetSymbol: "C",
+        targetProperty: "Solid • Mass 12.011",
+      },
+      {
+        label: "Chlorine",
+        targetSymbol: "Cl",
+        targetProperty: "Gas • Mass 35.45",
+      },
+      {
+        label: "Calcium",
+        targetSymbol: "Ca",
+        targetProperty: "Solid • Mass 40.078",
+      },
+    ],
+    extraProperties: ["Solid • Mass 22.99"],
+  },
 };
 
 const nextLevelButton = { x: 380, y: 330, width: 200, height: 48 };
@@ -128,7 +146,8 @@ function initLevel(level = 2) {
   selectedSymbol = null;
   selectedProperty = null;
 
-  const targets = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[2];
+  const config = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[2];
+  const targets = config.targets;
   matchingSlots = targets.map((t, index) => ({
     x: 48 + index * 302,
     y: 56,
@@ -142,12 +161,18 @@ function initLevel(level = 2) {
     feedback: null,
   }));
 
-  const shuffledProperties = shuffleArray(targets.map((t) => t.targetProperty));
+  const allProperties = [
+    ...targets.map((t) => t.targetProperty),
+    ...(config.extraProperties || []),
+  ];
+  const shuffledProperties = shuffleArray(allProperties);
+  const chipWidth = allProperties.length > 3 ? 168 : 170;
+  const chipGap = allProperties.length > 3 ? 12 : 20;
   propertyChips = shuffledProperties.map((label, index) => ({
     id: `p${index + 1}`,
-    x: 150 + index * 190,
+    x: 150 + index * (chipWidth + chipGap),
     y: 194,
-    width: 170,
+    width: chipWidth,
     height: 32,
     label,
   }));
@@ -156,8 +181,9 @@ function initLevel(level = 2) {
   elementCards = shuffledElements.map((element, index) => {
     const col = index % 5;
     const row = Math.floor(index / 5);
+    const staggerX = level >= 3 && row === 1 ? 24 : 0;
     return {
-      x: 48 + col * 176,
+      x: 48 + col * 176 + staggerX,
       y: 268 + row * 156,
       width: 156,
       height: 138,
