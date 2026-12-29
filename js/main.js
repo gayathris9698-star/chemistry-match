@@ -117,7 +117,9 @@ let elementCards = [];
 function updateTimerDisplay() {
   if (!timerText) return;
   if (LEVEL_CONFIGS[currentLevel]?.timeLimit) {
-    timerText.textContent = `Time: ${Math.ceil(timeRemaining)}s`;
+    const secs = Math.ceil(timeRemaining);
+    timerText.textContent = `Time: ${secs}s`;
+    timerText.style.color = secs <= 10 ? "#f87171" : "#fbbf24";
   } else {
     timerText.textContent = "";
   }
@@ -366,6 +368,10 @@ function setupInput() {
           );
           if (allDone) {
             isLevelComplete = true;
+            if (LEVEL_CONFIGS[currentLevel]?.timeLimit && timeRemaining > 0) {
+              score += Math.ceil(timeRemaining) * 2;
+              updateScoreDisplay();
+            }
             if (currentLevel === 2) {
               level3Unlocked = true;
             }
