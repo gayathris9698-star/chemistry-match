@@ -65,6 +65,15 @@ const LEVEL_CONFIGS = {
     ],
     extraProperties: ["Solid • Mass 22.99"],
   },
+  4: {
+    targets: [
+      { label: "Nitrogen", targetSymbol: "N", targetProperty: "Gas • Valence 3" },
+      { label: "Sodium", targetSymbol: "Na", targetProperty: "Solid • Mass 22.99" },
+      { label: "Magnesium", targetSymbol: "Mg", targetProperty: "Solid • Valence 2" },
+    ],
+    extraProperties: ["Gas • Valence 1"],
+    timeLimit: 45,
+  },
 };
 
 const nextLevelButton = { x: 380, y: 330, width: 200, height: 48 };
@@ -98,6 +107,8 @@ const blockers = [
 
 let currentLevel = 2;
 let isLevelComplete = false;
+let isTimeUp = false;
+let timeRemaining = 0;
 let level3Unlocked = false;
 let matchingSlots = [];
 let propertyChips = [];
