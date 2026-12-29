@@ -205,6 +205,19 @@ function isPointInRect(px, py, rect) {
   );
 }
 
+function rectsOverlap(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function isCoveredByBlocker(rect) {
+  return blockers.some((blocker) => rectsOverlap(rect, blocker));
+}
+
 function updateStatusText(element) {
   if (!statusText) return;
   if (element) {
@@ -232,15 +245,22 @@ function setupInput() {
       return;
     }
 
-    let clickedElement = null;
+    let clickedCard = null;
     for (const card of elementCards) {
       if (isPointInRect(pos.x, pos.y, card)) {
-        clickedElement = card.element;
+        clickedCard = card;
         break;
       }
     }
 
-    if (clickedElement) {
+    if (clickedCard) {
+      if (isCoveredByBlocker(clickedCard)) {
+        if (statusText) {
+          statusText.textContent = "Blocked! Wait for the hazard to pass.";
+        }
+        return;
+      }
+      const clickedElement = clickedCard.element;
       selectedSymbol =
         selectedSymbol === clickedElement.symbol ? null : clickedElement.symbol;
       selectedProperty = null;
@@ -253,6 +273,12 @@ function setupInput() {
     // Check if a property chip was clicked
     for (const chip of propertyChips) {
       if (isPointInRect(pos.x, pos.y, chip)) {
+        if (isCoveredByBlocker(chip)) {
+          if (statusText) {
+            statusText.textContent = "Blocked! Wait for the hazard to pass.";
+          }
+          return;
+        }
         selectedProperty =
           selectedProperty?.id === chip.id ? null : chip;
         selectedSymbol = null;
