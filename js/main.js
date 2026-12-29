@@ -7,6 +7,7 @@ import {
   drawMatchingAreas,
   drawPropertyChips,
   drawElementTray,
+  drawLevelCompleteOverlay,
 } from "./board.js";
 
 const canvas = document.getElementById("gameCanvas");
@@ -71,17 +72,49 @@ function shuffleArray(items) {
   return arr;
 }
 
-const PROPERTY_LABELS = [
-  "Solid • Valence 3",
-  "Gas • Valence 1",
-  "Gas • Valence 2",
-];
+const LEVEL_CONFIGS = {
+  2: [
+    { label: "Hydrogen", targetSymbol: "H", targetProperty: "Gas • Valence 1" },
+    { label: "Oxygen", targetSymbol: "O", targetProperty: "Gas • Valence 2" },
+    { label: "Iron", targetSymbol: "Fe", targetProperty: "Solid • Valence 3" },
+  ],
+  3: [
+    { label: "Carbon", targetSymbol: "C", targetProperty: "Solid • Valence 4" },
+    { label: "Chlorine", targetSymbol: "Cl", targetProperty: "Gas • Valence 1" },
+    { label: "Calcium", targetSymbol: "Ca", targetProperty: "Solid • Valence 2" },
+  ],
+};
 
+const nextLevelButton = { x: 380, y: 330, width: 200, height: 48 };
+
+let currentLevel = 2;
+let isLevelComplete = false;
+let level3Unlocked = false;
+let matchingSlots = [];
 let propertyChips = [];
 let elementCards = [];
 
-function initLevel() {
-  const shuffledProperties = shuffleArray(PROPERTY_LABELS);
+function initLevel(level = 2) {
+  currentLevel = level;
+  isLevelComplete = false;
+  selectedSymbol = null;
+  selectedProperty = null;
+
+  const targets = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[2];
+  matchingSlots = targets.map((t, index) => ({
+    x: 48 + index * 302,
+    y: 56,
+    width: 260,
+    height: 132,
+    label: t.label,
+    targetSymbol: t.targetSymbol,
+    targetProperty: t.targetProperty,
+    symbolMatched: false,
+    propertyMatched: false,
+    feedback: null,
+  }));
+
+  const shuffledProperties = shuffleArray(targets.map((t) => t.targetProperty));
   propertyChips = shuffledProperties.map((label, index) => ({
     id: `p${index + 1}`,
     x: 150 + index * 190,
@@ -103,6 +136,11 @@ function initLevel() {
       element,
     };
   });
+
+  updateScoreDisplay();
+  if (statusText) {
+    statusText.textContent = `Level ${currentLevel} — Match Name, Symbol & Property`;
+  }
 }
 
 let selectedSymbol = null;
@@ -157,6 +195,13 @@ function setupInput() {
   canvas.addEventListener("mousedown", (event) => {
     input.isMouseDown = true;
     const pos = getCanvasCoords(event);
+
+    if (isLevelComplete) {
+      if (isPointInRect(pos.x, pos.y, nextLevelButton)) {
+        initLevel(currentLevel === 2 ? 3 : 2);
+      }
+      return;
+    }
 
     let clickedElement = null;
     for (const card of elementCards) {
@@ -236,6 +281,15 @@ function setupInput() {
               updateScoreDisplay();
             }
           }
+          const allDone = matchingSlots.every(
+            (s) => s.symbolMatched && s.propertyMatched
+          );
+          if (allDone) {
+            isLevelComplete = true;
+            if (currentLevel === 2) {
+              level3Unlocked = true;
+            }
+          }
           break;
         }
       }
@@ -258,6 +312,18 @@ function render() {
   drawMatchingAreas(ctx, matchingSlots);
   drawPropertyChips(ctx, propertyChips, selectedProperty?.id || null);
   drawElementTray(ctx, elementCards, selectedSymbol);
+
+  if (isLevelComplete) {
+    drawLevelCompleteOverlay(
+      ctx,
+      GAME_WIDTH,
+      GAME_HEIGHT,
+      currentLevel,
+      score,
+      incorrectAttempts,
+      nextLevelButton
+    );
+  }
 }
 
 function gameLoop(timestamp) {
@@ -274,10 +340,8 @@ function gameLoop(timestamp) {
 }
 
 function init() {
-  initLevel();
+  initLevel(2);
   setupInput();
-  updateStatusText(null);
-  updateScoreDisplay();
   requestAnimationFrame(gameLoop);
 }
 

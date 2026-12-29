@@ -224,3 +224,47 @@ export function drawElementTray(ctx, cards, selectedSymbol = null) {
     drawElementCard(ctx, card, isSelected);
   }
 }
+
+export function drawLevelCompleteOverlay(ctx, width, height, level, score, mistakes, buttonRect) {
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+  ctx.fillRect(0, 0, width, height);
+
+  const boxW = 420;
+  const boxH = 250;
+  const boxX = (width - boxW) / 2;
+  const boxY = (height - boxH) / 2 - 20;
+
+  drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 16);
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.strokeStyle = "#10b981";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#34d399";
+  ctx.font = "700 26px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`Level ${level} Complete!`, width / 2, boxY + 52);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "600 16px system-ui, sans-serif";
+  ctx.fillText(`Score: ${score}   |   Mistakes: ${mistakes}`, width / 2, boxY + 95);
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "600 15px system-ui, sans-serif";
+  ctx.fillText(`Level ${level + 1} Unlocked!`, width / 2, boxY + 130);
+
+  drawRoundedRect(ctx, buttonRect.x, buttonRect.y, buttonRect.width, buttonRect.height, 10);
+  ctx.fillStyle = "#10b981";
+  ctx.fill();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "700 16px system-ui, sans-serif";
+  ctx.fillText(
+    `Start Level ${level + 1}`,
+    buttonRect.x + buttonRect.width / 2,
+    buttonRect.y + 30
+  );
+  ctx.restore();
+}
