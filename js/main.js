@@ -513,6 +513,9 @@ function render() {
       nextLevelButton
     );
   } else if (isLevelComplete) {
+    const completed = matchingSlots.filter(
+      (s) => s.symbolMatched && s.propertyMatched
+    ).length;
     drawLevelCompleteOverlay(
       ctx,
       GAME_WIDTH,
@@ -520,7 +523,12 @@ function render() {
       currentLevel,
       score,
       incorrectAttempts,
-      nextLevelButton
+      nextLevelButton,
+      {
+        completed,
+        remaining: matchingSlots.length - completed,
+        timeRemaining,
+      }
     );
   }
 }

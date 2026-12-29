@@ -225,13 +225,22 @@ export function drawElementTray(ctx, cards, selectedSymbol = null) {
   }
 }
 
-export function drawLevelCompleteOverlay(ctx, width, height, level, score, mistakes, buttonRect) {
+export function drawLevelCompleteOverlay(
+  ctx,
+  width,
+  height,
+  level,
+  score,
+  mistakes,
+  buttonRect,
+  stats = {}
+) {
   ctx.save();
   ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
   ctx.fillRect(0, 0, width, height);
 
-  const boxW = 420;
-  const boxH = 250;
+  const boxW = 440;
+  const boxH = 280;
   const boxX = (width - boxW) / 2;
   const boxY = (height - boxH) / 2 - 20;
 
@@ -245,18 +254,37 @@ export function drawLevelCompleteOverlay(ctx, width, height, level, score, mista
   ctx.fillStyle = "#34d399";
   ctx.font = "700 26px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`Level ${level} Complete!`, width / 2, boxY + 52);
+  ctx.fillText(`Level ${level} Complete!`, width / 2, boxY + 48);
 
   ctx.fillStyle = "#e2e8f0";
-  ctx.font = "600 16px system-ui, sans-serif";
-  ctx.fillText(`Score: ${score}   |   Mistakes: ${mistakes}`, width / 2, boxY + 95);
+  ctx.font = "600 15px system-ui, sans-serif";
+  ctx.fillText(`Final Score: ${score}   |   Mistakes: ${mistakes}`, width / 2, boxY + 88);
+
+  const completed = stats.completed ?? 0;
+  const remaining = stats.remaining ?? 0;
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "500 14px system-ui, sans-serif";
+  ctx.fillText(
+    `Completed: ${completed}   |   Remaining Objectives: ${remaining}`,
+    width / 2,
+    boxY + 116
+  );
+
+  if (stats.timeRemaining > 0) {
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillText(
+      `Time Remaining: ${Math.ceil(stats.timeRemaining)}s`,
+      width / 2,
+      boxY + 142
+    );
+  }
 
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 15px system-ui, sans-serif";
   ctx.fillText(
     level >= 4 ? "All Levels Complete! Master Chemist!" : `Level ${level + 1} Unlocked!`,
     width / 2,
-    boxY + 130
+    boxY + 174
   );
 
   drawRoundedRect(ctx, buttonRect.x, buttonRect.y, buttonRect.width, buttonRect.height, 10);
