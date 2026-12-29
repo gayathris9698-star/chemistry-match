@@ -90,6 +90,7 @@ const blockers = [
     frequency: 3.2,
     phase: 0,
     label: "HAZARD",
+    minLevel: 2,
   },
   {
     x: 640,
@@ -102,8 +103,26 @@ const blockers = [
     frequency: 4.0,
     phase: Math.PI / 2,
     label: "BIO-BARRIER",
+    minLevel: 2,
+  },
+  {
+    x: 380,
+    y: 340,
+    baseY: 340,
+    width: 124,
+    height: 26,
+    vx: 210,
+    amplitude: 34,
+    frequency: 2.6,
+    phase: Math.PI,
+    label: "ACID-SWEEP",
+    minLevel: 3,
   },
 ];
+
+function getActiveBlockers() {
+  return blockers.filter((b) => currentLevel >= (b.minLevel || 2));
+}
 
 let currentLevel = 2;
 let isLevelComplete = false;
@@ -229,7 +248,7 @@ function rectsOverlap(a, b) {
 }
 
 function isCoveredByBlocker(rect) {
-  return blockers.some((blocker) => rectsOverlap(rect, blocker));
+  return getActiveBlockers().some((blocker) => rectsOverlap(rect, blocker));
 }
 
 function updateStatusText(element) {
@@ -398,8 +417,9 @@ function update(dt) {
     }
   }
 
-  for (const blocker of blockers) {
-    blocker.x += blocker.vx * dt;
+  const speedMultiplier = currentLevel >= 4 ? 1.35 : currentLevel === 3 ? 1.15 : 1;
+  for (const blocker of getActiveBlockers()) {
+    blocker.x += blocker.vx * speedMultiplier * dt;
     blocker.y =
       blocker.baseY +
       Math.sin(elapsedTime * blocker.frequency + blocker.phase) *
@@ -422,7 +442,7 @@ function render() {
   drawMatchingAreas(ctx, matchingSlots);
   drawPropertyChips(ctx, propertyChips, selectedProperty?.id || null);
   drawElementTray(ctx, elementCards, selectedSymbol);
-  drawBlockers(ctx, blockers);
+  drawBlockers(ctx, getActiveBlockers());
 
   if (isTimeUp) {
     drawTimeUpOverlay(
