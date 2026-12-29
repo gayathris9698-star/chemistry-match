@@ -1,6 +1,12 @@
 /**
- * Phase 1: Canvas Game Environment Initialization
+ * Phase 2: Chemistry Game Board Integration
  */
+import { ELEMENTS } from "./elements.js";
+import {
+  drawChemistryBackground,
+  drawMatchingAreas,
+  drawElementTray,
+} from "./board.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -15,8 +21,21 @@ const input = {
   isMouseDown: false,
 };
 
+const matchingSlots = [
+  { x: 48, y: 66, width: 260, height: 150, label: "Water (H2O)", hint: "Drop H + O here" },
+  { x: 350, y: 66, width: 260, height: 150, label: "Table Salt (NaCl)", hint: "Drop Na + Cl here" },
+  { x: 652, y: 66, width: 260, height: 150, label: "Ammonia (NH3)", hint: "Drop N + H here" },
+];
+
+const elementCards = ELEMENTS.map((element, index) => ({
+  x: 48 + index * 148,
+  y: 384,
+  width: 124,
+  height: 150,
+  element,
+}));
+
 let lastTime = 0;
-let elapsedTime = 0;
 
 function setupInput() {
   canvas.addEventListener("mousemove", (event) => {
@@ -36,63 +55,16 @@ function setupInput() {
   });
 }
 
-function drawGrid() {
-  const gridSize = 40;
-  ctx.strokeStyle = "rgba(51, 65, 85, 0.35)";
-  ctx.lineWidth = 1;
-
-  for (let x = 0; x <= GAME_WIDTH; x += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, GAME_HEIGHT);
-    ctx.stroke();
-  }
-
-  for (let y = 0; y <= GAME_HEIGHT; y += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(GAME_WIDTH, y);
-    ctx.stroke();
-  }
-}
-
-function drawSampleAtom(cx, cy, time) {
-  // Nucleus
-  ctx.beginPath();
-  ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-  ctx.fillStyle = "#38bdf8";
-  ctx.fill();
-
-  // Electron orbit
-  ctx.beginPath();
-  ctx.arc(cx, cy, 55, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // Orbiting electron
-  const ex = cx + Math.cos(time * 2) * 55;
-  const ey = cy + Math.sin(time * 2) * 55;
-  ctx.beginPath();
-  ctx.arc(ex, ey, 7, 0, Math.PI * 2);
-  ctx.fillStyle = "#facc15";
-  ctx.fill();
-}
-
-function update(dt) {
-  elapsedTime += dt;
+function update(_dt) {
+  // Game state updates will be added in Phase 3
 }
 
 function render() {
   ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-  drawGrid();
-  drawSampleAtom(GAME_WIDTH / 2, GAME_HEIGHT / 2, elapsedTime);
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "16px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Phase 1: Canvas Environment Initialized", GAME_WIDTH / 2, GAME_HEIGHT - 32);
+  drawChemistryBackground(ctx, GAME_WIDTH, GAME_HEIGHT);
+  drawMatchingAreas(ctx, matchingSlots);
+  drawElementTray(ctx, elementCards);
 }
 
 function gameLoop(timestamp) {
@@ -111,7 +83,7 @@ function gameLoop(timestamp) {
 function init() {
   setupInput();
   if (statusText) {
-    statusText.textContent = "Canvas Active (960×600)";
+    statusText.textContent = "Game Board Ready";
   }
   requestAnimationFrame(gameLoop);
 }
