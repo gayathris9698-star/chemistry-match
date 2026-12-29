@@ -17,6 +17,7 @@ const ctx = canvas.getContext("2d");
 const statusText = document.getElementById("status-text");
 const scoreText = document.getElementById("score-text");
 const timerText = document.getElementById("timer-text");
+const restartBtn = document.getElementById("restart-btn");
 
 const GAME_WIDTH = canvas.width;
 const GAME_HEIGHT = canvas.height;
@@ -154,13 +155,18 @@ let matchingSlots = [];
 let propertyChips = [];
 let elementCards = [];
 
+let lastDisplayedSecond = -1;
+
 function updateTimerDisplay() {
   if (!timerText) return;
   if (LEVEL_CONFIGS[currentLevel]?.timeLimit) {
     const secs = Math.ceil(timeRemaining);
+    if (secs === lastDisplayedSecond) return;
+    lastDisplayedSecond = secs;
     timerText.textContent = `Time: ${secs}s`;
     timerText.style.color = secs <= 10 ? "#f87171" : "#fbbf24";
   } else {
+    lastDisplayedSecond = -1;
     timerText.textContent = "";
   }
 }
@@ -547,6 +553,13 @@ function gameLoop(timestamp) {
 }
 
 function init() {
+  if (restartBtn) {
+    restartBtn.addEventListener("click", () => {
+      score = 0;
+      incorrectAttempts = 0;
+      initLevel(2);
+    });
+  }
   initLevel(2);
   setupInput();
   requestAnimationFrame(gameLoop);
