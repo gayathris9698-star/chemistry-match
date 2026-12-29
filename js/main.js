@@ -89,8 +89,30 @@ const LEVEL_CONFIGS = {
 const nextLevelButton = { x: 380, y: 330, width: 200, height: 48 };
 
 const blockers = [
-  { x: 120, y: 234, width: 110, height: 24, vx: 140, label: "HAZARD" },
-  { x: 640, y: 562, width: 110, height: 24, vx: -170, label: "BIO-BARRIER" },
+  {
+    x: 120,
+    y: 234,
+    baseY: 234,
+    width: 110,
+    height: 24,
+    vx: 140,
+    amplitude: 10,
+    frequency: 3.2,
+    phase: 0,
+    label: "HAZARD",
+  },
+  {
+    x: 640,
+    y: 562,
+    baseY: 562,
+    width: 110,
+    height: 24,
+    vx: -170,
+    amplitude: 8,
+    frequency: 4.0,
+    phase: Math.PI / 2,
+    label: "BIO-BARRIER",
+  },
 ];
 
 let currentLevel = 2;
@@ -153,6 +175,7 @@ let selectedSymbol = null;
 let selectedProperty = null;
 let score = 0;
 let incorrectAttempts = 0;
+let elapsedTime = 0;
 let lastTime = 0;
 
 function updateScoreDisplay() {
@@ -308,8 +331,15 @@ function setupInput() {
 }
 
 function update(dt) {
+  elapsedTime += dt;
+
   for (const blocker of blockers) {
     blocker.x += blocker.vx * dt;
+    blocker.y =
+      blocker.baseY +
+      Math.sin(elapsedTime * blocker.frequency + blocker.phase) *
+        blocker.amplitude;
+
     if (blocker.x <= 24) {
       blocker.x = 24;
       blocker.vx = Math.abs(blocker.vx);
