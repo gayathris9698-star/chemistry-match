@@ -35,19 +35,63 @@ const elementCards = ELEMENTS.map((element, index) => ({
   element,
 }));
 
+let selectedSymbol = null;
 let lastTime = 0;
+
+function getCanvasCoords(event) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = GAME_WIDTH / rect.width;
+  const scaleY = GAME_HEIGHT / rect.height;
+  return {
+    x: (event.clientX - rect.left) * scaleX,
+    y: (event.clientY - rect.top) * scaleY,
+  };
+}
+
+function isPointInRect(px, py, rect) {
+  return (
+    px >= rect.x &&
+    px <= rect.x + rect.width &&
+    py >= rect.y &&
+    py <= rect.y + rect.height
+  );
+}
+
+function updateStatusText(element) {
+  if (!statusText) return;
+  if (element) {
+    statusText.textContent = `Selected: ${element.name} (${element.symbol}) — ${element.state}, Valence ${element.valence}`;
+  } else {
+    statusText.textContent = "Click an element card to select";
+  }
+}
 
 function setupInput() {
   canvas.addEventListener("mousemove", (event) => {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = GAME_WIDTH / rect.width;
-    const scaleY = GAME_HEIGHT / rect.height;
-    input.mouseX = (event.clientX - rect.left) * scaleX;
-    input.mouseY = (event.clientY - rect.top) * scaleY;
+    const pos = getCanvasCoords(event);
+    input.mouseX = pos.x;
+    input.mouseY = pos.y;
   });
 
-  canvas.addEventListener("mousedown", () => {
+  canvas.addEventListener("mousedown", (event) => {
     input.isMouseDown = true;
+    const pos = getCanvasCoords(event);
+
+    let clickedElement = null;
+    for (const card of elementCards) {
+      if (isPointInRect(pos.x, pos.y, card)) {
+        clickedElement = card.element;
+        break;
+      }
+    }
+
+    if (clickedElement) {
+      selectedSymbol =
+        selectedSymbol === clickedElement.symbol ? null : clickedElement.symbol;
+      updateStatusText(
+        selectedSymbol ? clickedElement : null
+      );
+    }
   });
 
   window.addEventListener("mouseup", () => {
@@ -64,7 +108,7 @@ function render() {
 
   drawChemistryBackground(ctx, GAME_WIDTH, GAME_HEIGHT);
   drawMatchingAreas(ctx, matchingSlots);
-  drawElementTray(ctx, elementCards);
+  drawElementTray(ctx, elementCards, selectedSymbol);
 }
 
 function gameLoop(timestamp) {
@@ -82,9 +126,7 @@ function gameLoop(timestamp) {
 
 function init() {
   setupInput();
-  if (statusText) {
-    statusText.textContent = "Game Board Ready";
-  }
+  updateStatusText(null);
   requestAnimationFrame(gameLoop);
 }
 

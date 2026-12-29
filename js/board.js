@@ -95,62 +95,64 @@ export function drawMatchingAreas(ctx, slots) {
   }
 }
 
-export function drawElementCard(ctx, card) {
+export function drawElementCard(ctx, card, isSelected = false) {
   const { x, y, width, height, element } = card;
+  const drawY = isSelected ? y - 8 : y;
 
   // Card shadow
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetY = 4;
+  ctx.shadowColor = isSelected ? element.color : "rgba(0, 0, 0, 0.4)";
+  ctx.shadowBlur = isSelected ? 18 : 10;
+  ctx.shadowOffsetY = isSelected ? 6 : 4;
 
-  drawRoundedRect(ctx, x, y, width, height, 10);
-  ctx.fillStyle = "#1e293b";
+  drawRoundedRect(ctx, x, drawY, width, height, 10);
+  ctx.fillStyle = isSelected ? "#263449" : "#1e293b";
   ctx.fill();
   ctx.restore();
 
   // Colored top accent bar
-  drawRoundedRect(ctx, x, y, width, 6, 3);
+  drawRoundedRect(ctx, x, drawY, width, 6, 3);
   ctx.fillStyle = element.color;
   ctx.fill();
 
   // Card border
-  drawRoundedRect(ctx, x, y, width, height, 10);
-  ctx.strokeStyle = element.color;
-  ctx.lineWidth = 1.5;
+  drawRoundedRect(ctx, x, drawY, width, height, 10);
+  ctx.strokeStyle = isSelected ? "#f8fafc" : element.color;
+  ctx.lineWidth = isSelected ? 2.5 : 1.5;
   ctx.stroke();
 
   // Atomic number
   ctx.fillStyle = "#94a3b8";
   ctx.font = "600 12px system-ui, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(String(element.number), x + 10, y + 24);
+  ctx.fillText(String(element.number), x + 10, drawY + 24);
 
   // Atomic mass
   if (element.atomicMass !== undefined) {
     ctx.textAlign = "right";
-    ctx.fillText(String(element.atomicMass), x + width - 10, y + 24);
+    ctx.fillText(String(element.atomicMass), x + width - 10, drawY + 24);
   }
 
   // Element symbol
   ctx.fillStyle = "#f8fafc";
   ctx.font = "700 28px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(element.symbol, x + width / 2, y + height / 2 + 6);
+  ctx.fillText(element.symbol, x + width / 2, drawY + height / 2 + 6);
 
   // Element name
   ctx.fillStyle = "#cbd5e1";
   ctx.font = "500 12px system-ui, sans-serif";
-  ctx.fillText(element.name, x + width / 2, y + height - 14);
+  ctx.fillText(element.name, x + width / 2, drawY + height - 14);
 }
 
-export function drawElementTray(ctx, cards) {
+export function drawElementTray(ctx, cards, selectedSymbol = null) {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "left";
   ctx.fillText("ELEMENT CARDS", 48, 360);
 
   for (const card of cards) {
-    drawElementCard(ctx, card);
+    const isSelected = card.element.symbol === selectedSymbol;
+    drawElementCard(ctx, card, isSelected);
   }
 }
