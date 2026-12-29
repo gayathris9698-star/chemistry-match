@@ -22,9 +22,39 @@ const input = {
 };
 
 const matchingSlots = [
-  { x: 48, y: 66, width: 260, height: 150, label: "Water (H2O)", hint: "Drop H + O here" },
-  { x: 350, y: 66, width: 260, height: 150, label: "Table Salt (NaCl)", hint: "Drop Na + Cl here" },
-  { x: 652, y: 66, width: 260, height: 150, label: "Ammonia (NH3)", hint: "Drop N + H here" },
+  {
+    x: 48,
+    y: 66,
+    width: 260,
+    height: 150,
+    label: "Hydrogen",
+    hint: "Gas • Valence 1 • Mass 1.008",
+    targetSymbol: "H",
+    matched: false,
+    feedback: null,
+  },
+  {
+    x: 350,
+    y: 66,
+    width: 260,
+    height: 150,
+    label: "Oxygen",
+    hint: "Gas • Valence 2 • Mass 15.999",
+    targetSymbol: "O",
+    matched: false,
+    feedback: null,
+  },
+  {
+    x: 652,
+    y: 66,
+    width: 260,
+    height: 150,
+    label: "Sodium",
+    hint: "Solid • Valence 1 • Mass 22.99",
+    targetSymbol: "Na",
+    matched: false,
+    feedback: null,
+  },
 ];
 
 const elementCards = ELEMENTS.map((element, index) => ({
@@ -91,6 +121,29 @@ function setupInput() {
       updateStatusText(
         selectedSymbol ? clickedElement : null
       );
+      return;
+    }
+
+    // Check if a matching slot was clicked while an element is selected
+    if (selectedSymbol) {
+      for (const slot of matchingSlots) {
+        if (!slot.matched && isPointInRect(pos.x, pos.y, slot)) {
+          if (selectedSymbol === slot.targetSymbol) {
+            slot.matched = true;
+            slot.feedback = "correct";
+            if (statusText) {
+              statusText.textContent = `Correct! Matched ${slot.label} (${slot.targetSymbol})`;
+            }
+            selectedSymbol = null;
+          } else {
+            slot.feedback = "incorrect";
+            if (statusText) {
+              statusText.textContent = `Incorrect! ${selectedSymbol} does not match ${slot.label}`;
+            }
+          }
+          break;
+        }
+      }
     }
   });
 

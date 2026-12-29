@@ -74,24 +74,48 @@ export function drawMatchingAreas(ctx, slots) {
 
   for (const slot of slots) {
     drawRoundedRect(ctx, slot.x, slot.y, slot.width, slot.height, 12);
-    ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
-    ctx.fill();
 
-    ctx.save();
-    ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
+    if (slot.matched) {
+      ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+      ctx.fill();
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (slot.feedback === "incorrect") {
+      ctx.fillStyle = "rgba(239, 68, 68, 0.18)";
+      ctx.fill();
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
+      ctx.fill();
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.fillStyle = "#cbd5e1";
-    ctx.font = "600 14px system-ui, sans-serif";
+    ctx.font = "600 15px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(slot.label, slot.x + slot.width / 2, slot.y + slot.height / 2 - 6);
+    ctx.fillText(slot.label, slot.x + slot.width / 2, slot.y + slot.height / 2 - 12);
 
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#94a3b8";
     ctx.font = "12px system-ui, sans-serif";
-    ctx.fillText(slot.hint, slot.x + slot.width / 2, slot.y + slot.height / 2 + 16);
+    ctx.fillText(slot.hint, slot.x + slot.width / 2, slot.y + slot.height / 2 + 10);
+
+    if (slot.matched) {
+      ctx.fillStyle = "#34d399";
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.fillText(`✓ Matched (${slot.targetSymbol})`, slot.x + slot.width / 2, slot.y + slot.height / 2 + 34);
+    } else if (slot.feedback === "incorrect") {
+      ctx.fillStyle = "#f87171";
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.fillText("✗ Incorrect — Try Again", slot.x + slot.width / 2, slot.y + slot.height / 2 + 34);
+    }
   }
 }
 
