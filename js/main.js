@@ -118,6 +118,26 @@ const blockers = [
     phase: Math.PI,
     label: "ACID-SWEEP",
     minLevel: 3,
+    pattern: "wave",
+  },
+  {
+    x: 480,
+    y: 380,
+    baseY: 380,
+    centerX: 480,
+    centerY: 380,
+    radiusX: 260,
+    radiusY: 95,
+    angularSpeed: 1.4,
+    width: 120,
+    height: 26,
+    vx: 0,
+    amplitude: 0,
+    frequency: 0,
+    phase: 0,
+    label: "PLASMA-ORBIT",
+    minLevel: 4,
+    pattern: "orbit",
   },
 ];
 
@@ -199,9 +219,10 @@ function initLevel(level = 2) {
     const col = index % 5;
     const row = Math.floor(index / 5);
     const staggerX = level >= 3 && row === 1 ? 24 : 0;
+    const staggerY = level >= 4 ? (index % 2 === 0 ? -6 : 6) : 0;
     return {
       x: 48 + col * 176 + staggerX,
-      y: 268 + row * 156,
+      y: 268 + row * 156 + staggerY,
       width: 156,
       height: 138,
       element,
@@ -448,6 +469,15 @@ function update(dt) {
 
   const speedMultiplier = currentLevel >= 4 ? 1.35 : currentLevel === 3 ? 1.15 : 1;
   for (const blocker of getActiveBlockers()) {
+    if (blocker.pattern === "orbit") {
+      const angle = elapsedTime * blocker.angularSpeed + blocker.phase;
+      blocker.x =
+        blocker.centerX + Math.cos(angle) * blocker.radiusX - blocker.width / 2;
+      blocker.y =
+        blocker.centerY + Math.sin(angle) * blocker.radiusY - blocker.height / 2;
+      continue;
+    }
+
     blocker.x += blocker.vx * speedMultiplier * dt;
     blocker.y =
       blocker.baseY +
