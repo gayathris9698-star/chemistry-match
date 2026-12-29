@@ -148,6 +148,8 @@ function initLevel(level = 2) {
   currentLevel = level;
   isLevelComplete = false;
   isTimeUp = false;
+  levelMistakes = 0;
+  accurateStreak = 0;
   selectedSymbol = null;
   selectedProperty = null;
 
@@ -208,6 +210,8 @@ let selectedSymbol = null;
 let selectedProperty = null;
 let score = 0;
 let incorrectAttempts = 0;
+let levelMistakes = 0;
+let accurateStreak = 0;
 let elapsedTime = 0;
 let lastTime = 0;
 
@@ -345,16 +349,23 @@ function setupInput() {
             if (selectedSymbol === slot.targetSymbol) {
               slot.symbolMatched = true;
               slot.feedback = "correct";
-              score += 10;
+              accurateStreak += 1;
+              const streakBonus = accurateStreak >= 2 ? accurateStreak * 5 : 0;
+              score += 10 + streakBonus;
               if (slot.propertyMatched) score += 20;
               if (statusText) {
-                statusText.textContent = `Correct! Matched ${slot.label} symbol (${slot.targetSymbol})`;
+                statusText.textContent =
+                  streakBonus > 0
+                    ? `Correct! +${10 + streakBonus} pts (${accurateStreak}x streak)`
+                    : `Correct! Matched ${slot.label} symbol (${slot.targetSymbol})`;
               }
               selectedSymbol = null;
               updateScoreDisplay();
             } else {
               slot.feedback = "incorrect";
               incorrectAttempts += 1;
+              levelMistakes += 1;
+              accurateStreak = 0;
               score = Math.max(0, score - 2);
               if (statusText) {
                 statusText.textContent = `Incorrect! ${selectedSymbol} is not ${slot.label}`;
@@ -365,16 +376,23 @@ function setupInput() {
             if (selectedProperty.label === slot.targetProperty) {
               slot.propertyMatched = true;
               slot.feedback = "correct";
-              score += 10;
+              accurateStreak += 1;
+              const streakBonus = accurateStreak >= 2 ? accurateStreak * 5 : 0;
+              score += 10 + streakBonus;
               if (slot.symbolMatched) score += 20;
               if (statusText) {
-                statusText.textContent = `Correct! Matched ${slot.label} property`;
+                statusText.textContent =
+                  streakBonus > 0
+                    ? `Correct! +${10 + streakBonus} pts (${accurateStreak}x streak)`
+                    : `Correct! Matched ${slot.label} property`;
               }
               selectedProperty = null;
               updateScoreDisplay();
             } else {
               slot.feedback = "incorrect";
               incorrectAttempts += 1;
+              levelMistakes += 1;
+              accurateStreak = 0;
               score = Math.max(0, score - 2);
               if (statusText) {
                 statusText.textContent = `Incorrect property for ${slot.label}`;
@@ -387,10 +405,13 @@ function setupInput() {
           );
           if (allDone) {
             isLevelComplete = true;
+            if (levelMistakes === 0) {
+              score += 50;
+            }
             if (LEVEL_CONFIGS[currentLevel]?.timeLimit && timeRemaining > 0) {
               score += Math.ceil(timeRemaining) * 2;
-              updateScoreDisplay();
             }
+            updateScoreDisplay();
             if (currentLevel === 2) {
               level3Unlocked = true;
             }
