@@ -126,6 +126,12 @@ export function drawElementCard(ctx, card) {
   ctx.textAlign = "left";
   ctx.fillText(String(element.number), x + 10, y + 24);
 
+  // Atomic mass
+  if (element.atomicMass !== undefined) {
+    ctx.textAlign = "right";
+    ctx.fillText(String(element.atomicMass), x + width - 10, y + 24);
+  }
+
   // Element symbol
   ctx.fillStyle = "#f8fafc";
   ctx.font = "700 28px system-ui, sans-serif";
