@@ -5,6 +5,7 @@ import { ELEMENTS } from "./elements.js";
 import {
   drawChemistryBackground,
   drawMatchingAreas,
+  drawPropertyChips,
   drawElementTray,
 } from "./board.js";
 
@@ -24,37 +25,46 @@ const input = {
 const matchingSlots = [
   {
     x: 48,
-    y: 66,
+    y: 56,
     width: 260,
-    height: 150,
+    height: 132,
     label: "Hydrogen",
-    hint: "Gas • Valence 1 • Mass 1.008",
     targetSymbol: "H",
-    matched: false,
+    targetProperty: "Gas • Valence 1",
+    symbolMatched: false,
+    propertyMatched: false,
     feedback: null,
   },
   {
     x: 350,
-    y: 66,
+    y: 56,
     width: 260,
-    height: 150,
+    height: 132,
     label: "Oxygen",
-    hint: "Gas • Valence 2 • Mass 15.999",
     targetSymbol: "O",
-    matched: false,
+    targetProperty: "Gas • Valence 2",
+    symbolMatched: false,
+    propertyMatched: false,
     feedback: null,
   },
   {
     x: 652,
-    y: 66,
+    y: 56,
     width: 260,
-    height: 150,
-    label: "Sodium",
-    hint: "Solid • Valence 1 • Mass 22.99",
-    targetSymbol: "Na",
-    matched: false,
+    height: 132,
+    label: "Iron",
+    targetSymbol: "Fe",
+    targetProperty: "Solid • Valence 3",
+    symbolMatched: false,
+    propertyMatched: false,
     feedback: null,
   },
+];
+
+const propertyChips = [
+  { id: "p1", x: 150, y: 194, width: 170, height: 32, label: "Solid • Valence 3" },
+  { id: "p2", x: 340, y: 194, width: 170, height: 32, label: "Gas • Valence 1" },
+  { id: "p3", x: 530, y: 194, width: 170, height: 32, label: "Gas • Valence 2" },
 ];
 
 const elementCards = ELEMENTS.map((element, index) => {
@@ -70,6 +80,7 @@ const elementCards = ELEMENTS.map((element, index) => {
 });
 
 let selectedSymbol = null;
+let selectedProperty = null;
 let lastTime = 0;
 
 function getCanvasCoords(event) {
@@ -122,27 +133,59 @@ function setupInput() {
     if (clickedElement) {
       selectedSymbol =
         selectedSymbol === clickedElement.symbol ? null : clickedElement.symbol;
+      selectedProperty = null;
       updateStatusText(
         selectedSymbol ? clickedElement : null
       );
       return;
     }
 
-    // Check if a matching slot was clicked while an element is selected
-    if (selectedSymbol) {
+    // Check if a property chip was clicked
+    for (const chip of propertyChips) {
+      if (isPointInRect(pos.x, pos.y, chip)) {
+        selectedProperty =
+          selectedProperty?.id === chip.id ? null : chip;
+        selectedSymbol = null;
+        if (statusText) {
+          statusText.textContent = selectedProperty
+            ? `Selected Property: ${selectedProperty.label}`
+            : "Click a symbol or property to match";
+        }
+        return;
+      }
+    }
+
+    // Check if a matching slot was clicked while a symbol or property is selected
+    if (selectedSymbol || selectedProperty) {
       for (const slot of matchingSlots) {
-        if (!slot.matched && isPointInRect(pos.x, pos.y, slot)) {
-          if (selectedSymbol === slot.targetSymbol) {
-            slot.matched = true;
-            slot.feedback = "correct";
-            if (statusText) {
-              statusText.textContent = `Correct! Matched ${slot.label} (${slot.targetSymbol})`;
+        if (isPointInRect(pos.x, pos.y, slot)) {
+          if (selectedSymbol && !slot.symbolMatched) {
+            if (selectedSymbol === slot.targetSymbol) {
+              slot.symbolMatched = true;
+              slot.feedback = "correct";
+              if (statusText) {
+                statusText.textContent = `Correct! Matched ${slot.label} symbol (${slot.targetSymbol})`;
+              }
+              selectedSymbol = null;
+            } else {
+              slot.feedback = "incorrect";
+              if (statusText) {
+                statusText.textContent = `Incorrect! ${selectedSymbol} is not ${slot.label}`;
+              }
             }
-            selectedSymbol = null;
-          } else {
-            slot.feedback = "incorrect";
-            if (statusText) {
-              statusText.textContent = `Incorrect! ${selectedSymbol} does not match ${slot.label}`;
+          } else if (selectedProperty && !slot.propertyMatched) {
+            if (selectedProperty.label === slot.targetProperty) {
+              slot.propertyMatched = true;
+              slot.feedback = "correct";
+              if (statusText) {
+                statusText.textContent = `Correct! Matched ${slot.label} property`;
+              }
+              selectedProperty = null;
+            } else {
+              slot.feedback = "incorrect";
+              if (statusText) {
+                statusText.textContent = `Incorrect property for ${slot.label}`;
+              }
             }
           }
           break;
@@ -165,6 +208,7 @@ function render() {
 
   drawChemistryBackground(ctx, GAME_WIDTH, GAME_HEIGHT);
   drawMatchingAreas(ctx, matchingSlots);
+  drawPropertyChips(ctx, propertyChips, selectedProperty?.id || null);
   drawElementTray(ctx, elementCards, selectedSymbol);
 }
 

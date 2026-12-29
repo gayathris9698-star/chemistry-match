@@ -70,12 +70,13 @@ export function drawMatchingAreas(ctx, slots) {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("MATCHING & REACTION BENCH", 48, 46);
+  ctx.fillText("THREE-WAY MATCHING BENCH (NAME + SYMBOL + PROPERTY)", 48, 42);
 
   for (const slot of slots) {
-    drawRoundedRect(ctx, slot.x, slot.y, slot.width, slot.height, 12);
+    const isComplete = slot.symbolMatched && slot.propertyMatched;
 
-    if (slot.matched) {
+    drawRoundedRect(ctx, slot.x, slot.y, slot.width, slot.height, 12);
+    if (isComplete) {
       ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
       ctx.fill();
       ctx.strokeStyle = "#10b981";
@@ -98,24 +99,67 @@ export function drawMatchingAreas(ctx, slots) {
       ctx.restore();
     }
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "600 15px system-ui, sans-serif";
+    // Element Name header
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "700 16px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(slot.label, slot.x + slot.width / 2, slot.y + slot.height / 2 - 12);
+    ctx.fillText(slot.label, slot.x + slot.width / 2, slot.y + 28);
 
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "12px system-ui, sans-serif";
-    ctx.fillText(slot.hint, slot.x + slot.width / 2, slot.y + slot.height / 2 + 10);
+    // Symbol sub-box
+    const symColor = slot.symbolMatched ? "#34d399" : "#64748b";
+    ctx.fillStyle = slot.symbolMatched ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 23, 42, 0.6)";
+    drawRoundedRect(ctx, slot.x + 14, slot.y + 42, slot.width - 28, 34, 8);
+    ctx.fill();
+    ctx.strokeStyle = symColor;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
 
-    if (slot.matched) {
-      ctx.fillStyle = "#34d399";
-      ctx.font = "600 13px system-ui, sans-serif";
-      ctx.fillText(`✓ Matched (${slot.targetSymbol})`, slot.x + slot.width / 2, slot.y + slot.height / 2 + 34);
-    } else if (slot.feedback === "incorrect") {
-      ctx.fillStyle = "#f87171";
-      ctx.font = "600 13px system-ui, sans-serif";
-      ctx.fillText("✗ Incorrect — Try Again", slot.x + slot.width / 2, slot.y + slot.height / 2 + 34);
-    }
+    ctx.fillStyle = slot.symbolMatched ? "#34d399" : "#94a3b8";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText(
+      slot.symbolMatched ? `✓ Symbol: ${slot.targetSymbol}` : "Click here with Symbol",
+      slot.x + slot.width / 2,
+      slot.y + 64
+    );
+
+    // Property sub-box
+    const propColor = slot.propertyMatched ? "#34d399" : "#64748b";
+    ctx.fillStyle = slot.propertyMatched ? "rgba(16, 185, 129, 0.2)" : "rgba(15, 23, 42, 0.6)";
+    drawRoundedRect(ctx, slot.x + 14, slot.y + 84, slot.width - 28, 34, 8);
+    ctx.fill();
+    ctx.strokeStyle = propColor;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = slot.propertyMatched ? "#34d399" : "#94a3b8";
+    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.fillText(
+      slot.propertyMatched ? `✓ ${slot.targetProperty}` : "Click here with Property",
+      slot.x + slot.width / 2,
+      slot.y + 106
+    );
+  }
+}
+
+export function drawPropertyChips(ctx, chips, selectedPropertyId = null) {
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 13px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("PROPERTIES", 48, 212);
+
+  for (const chip of chips) {
+    const isSelected = chip.id === selectedPropertyId;
+    drawRoundedRect(ctx, chip.x, chip.y, chip.width, chip.height, 8);
+    ctx.fillStyle = isSelected ? "#0284c7" : "#1e293b";
+    ctx.fill();
+    ctx.strokeStyle = isSelected ? "#f8fafc" : "#38bdf8";
+    ctx.lineWidth = isSelected ? 2 : 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(chip.label, chip.x + chip.width / 2, chip.y + 21);
   }
 }
 
