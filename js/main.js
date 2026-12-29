@@ -61,23 +61,48 @@ const matchingSlots = [
   },
 ];
 
-const propertyChips = [
-  { id: "p1", x: 150, y: 194, width: 170, height: 32, label: "Solid • Valence 3" },
-  { id: "p2", x: 340, y: 194, width: 170, height: 32, label: "Gas • Valence 1" },
-  { id: "p3", x: 530, y: 194, width: 170, height: 32, label: "Gas • Valence 2" },
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const PROPERTY_LABELS = [
+  "Solid • Valence 3",
+  "Gas • Valence 1",
+  "Gas • Valence 2",
 ];
 
-const elementCards = ELEMENTS.map((element, index) => {
-  const col = index % 5;
-  const row = Math.floor(index / 5);
-  return {
-    x: 48 + col * 176,
-    y: 268 + row * 156,
-    width: 156,
-    height: 138,
-    element,
-  };
-});
+let propertyChips = [];
+let elementCards = [];
+
+function initLevel() {
+  const shuffledProperties = shuffleArray(PROPERTY_LABELS);
+  propertyChips = shuffledProperties.map((label, index) => ({
+    id: `p${index + 1}`,
+    x: 150 + index * 190,
+    y: 194,
+    width: 170,
+    height: 32,
+    label,
+  }));
+
+  const shuffledElements = shuffleArray(ELEMENTS);
+  elementCards = shuffledElements.map((element, index) => {
+    const col = index % 5;
+    const row = Math.floor(index / 5);
+    return {
+      x: 48 + col * 176,
+      y: 268 + row * 156,
+      width: 156,
+      height: 138,
+      element,
+    };
+  });
+}
 
 let selectedSymbol = null;
 let selectedProperty = null;
@@ -226,6 +251,7 @@ function gameLoop(timestamp) {
 }
 
 function init() {
+  initLevel();
   setupInput();
   updateStatusText(null);
   requestAnimationFrame(gameLoop);
