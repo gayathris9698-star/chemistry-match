@@ -12,6 +12,7 @@ import {
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const statusText = document.getElementById("status-text");
+const scoreText = document.getElementById("score-text");
 
 const GAME_WIDTH = canvas.width;
 const GAME_HEIGHT = canvas.height;
@@ -106,7 +107,17 @@ function initLevel() {
 
 let selectedSymbol = null;
 let selectedProperty = null;
+let score = 0;
+let incorrectAttempts = 0;
 let lastTime = 0;
+
+function updateScoreDisplay() {
+  if (!scoreText) return;
+  const completed = matchingSlots.filter(
+    (s) => s.symbolMatched && s.propertyMatched
+  ).length;
+  scoreText.textContent = `Matches: ${completed}/${matchingSlots.length} | Mistakes: ${incorrectAttempts} | Score: ${score}`;
+}
 
 function getCanvasCoords(event) {
   const rect = canvas.getBoundingClientRect();
@@ -188,29 +199,41 @@ function setupInput() {
             if (selectedSymbol === slot.targetSymbol) {
               slot.symbolMatched = true;
               slot.feedback = "correct";
+              score += 10;
+              if (slot.propertyMatched) score += 20;
               if (statusText) {
                 statusText.textContent = `Correct! Matched ${slot.label} symbol (${slot.targetSymbol})`;
               }
               selectedSymbol = null;
+              updateScoreDisplay();
             } else {
               slot.feedback = "incorrect";
+              incorrectAttempts += 1;
+              score = Math.max(0, score - 2);
               if (statusText) {
                 statusText.textContent = `Incorrect! ${selectedSymbol} is not ${slot.label}`;
               }
+              updateScoreDisplay();
             }
           } else if (selectedProperty && !slot.propertyMatched) {
             if (selectedProperty.label === slot.targetProperty) {
               slot.propertyMatched = true;
               slot.feedback = "correct";
+              score += 10;
+              if (slot.symbolMatched) score += 20;
               if (statusText) {
                 statusText.textContent = `Correct! Matched ${slot.label} property`;
               }
               selectedProperty = null;
+              updateScoreDisplay();
             } else {
               slot.feedback = "incorrect";
+              incorrectAttempts += 1;
+              score = Math.max(0, score - 2);
               if (statusText) {
                 statusText.textContent = `Incorrect property for ${slot.label}`;
               }
+              updateScoreDisplay();
             }
           }
           break;
@@ -254,6 +277,7 @@ function init() {
   initLevel();
   setupInput();
   updateStatusText(null);
+  updateScoreDisplay();
   requestAnimationFrame(gameLoop);
 }
 
