@@ -57,13 +57,17 @@ const matchingSlots = [
   },
 ];
 
-const elementCards = ELEMENTS.map((element, index) => ({
-  x: 48 + index * 148,
-  y: 384,
-  width: 124,
-  height: 150,
-  element,
-}));
+const elementCards = ELEMENTS.map((element, index) => {
+  const col = index % 5;
+  const row = Math.floor(index / 5);
+  return {
+    x: 48 + col * 176,
+    y: 268 + row * 156,
+    width: 156,
+    height: 138,
+    element,
+  };
+});
 
 let selectedSymbol = null;
 let lastTime = 0;

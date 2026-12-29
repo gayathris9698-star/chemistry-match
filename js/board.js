@@ -173,7 +173,7 @@ export function drawElementTray(ctx, cards, selectedSymbol = null) {
   ctx.fillStyle = "#94a3b8";
   ctx.font = "600 14px system-ui, sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("ELEMENT CARDS", 48, 360);
+  ctx.fillText("ELEMENT CARDS", 48, 250);
 
   for (const card of cards) {
     const isSelected = card.element.symbol === selectedSymbol;
