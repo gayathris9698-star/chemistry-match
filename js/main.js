@@ -70,9 +70,10 @@ const LEVEL_CONFIGS = {
       { label: "Nitrogen", targetSymbol: "N", targetProperty: "Gas • Valence 3" },
       { label: "Sodium", targetSymbol: "Na", targetProperty: "Solid • Mass 22.99" },
       { label: "Magnesium", targetSymbol: "Mg", targetProperty: "Solid • Valence 2" },
+      { label: "Gold", targetSymbol: "Au", targetProperty: "Solid • Mass 196.97" },
     ],
-    extraProperties: ["Gas • Valence 1"],
-    timeLimit: 45,
+    extraProperties: [],
+    timeLimit: 60,
   },
 };
 
@@ -157,10 +158,12 @@ function initLevel(level = 2) {
   timeRemaining = config.timeLimit || 0;
   updateTimerDisplay();
   const targets = config.targets;
+  const slotWidth = targets.length >= 4 ? 202 : 260;
+  const slotGap = targets.length >= 4 ? 18 : 42;
   matchingSlots = targets.map((t, index) => ({
-    x: 48 + index * 302,
+    x: 48 + index * (slotWidth + slotGap),
     y: 56,
-    width: 260,
+    width: slotWidth,
     height: 132,
     label: t.label,
     targetSymbol: t.targetSymbol,
