@@ -186,7 +186,12 @@ function initLevel(level = 2) {
     label,
   }));
 
-  const shuffledElements = shuffleArray(ELEMENTS);
+  const targetSymbols = new Set(targets.map((t) => t.targetSymbol));
+  const requiredElements = ELEMENTS.filter((el) => targetSymbols.has(el.symbol));
+  const otherElements = shuffleArray(
+    ELEMENTS.filter((el) => !targetSymbols.has(el.symbol))
+  ).slice(0, 10 - requiredElements.length);
+  const shuffledElements = shuffleArray([...requiredElements, ...otherElements]);
   elementCards = shuffledElements.map((element, index) => {
     const col = index % 5;
     const row = Math.floor(index / 5);
