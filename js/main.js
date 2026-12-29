@@ -8,6 +8,7 @@ import {
   drawPropertyChips,
   drawElementTray,
   drawLevelCompleteOverlay,
+  drawBlockers,
 } from "./board.js";
 
 const canvas = document.getElementById("gameCanvas");
@@ -86,6 +87,11 @@ const LEVEL_CONFIGS = {
 };
 
 const nextLevelButton = { x: 380, y: 330, width: 200, height: 48 };
+
+const blockers = [
+  { x: 120, y: 234, width: 110, height: 24, vx: 140, label: "HAZARD" },
+  { x: 640, y: 562, width: 110, height: 24, vx: -170, label: "BIO-BARRIER" },
+];
 
 let currentLevel = 2;
 let isLevelComplete = false;
@@ -301,8 +307,17 @@ function setupInput() {
   });
 }
 
-function update(_dt) {
-  // Game state updates will be added in Phase 3
+function update(dt) {
+  for (const blocker of blockers) {
+    blocker.x += blocker.vx * dt;
+    if (blocker.x <= 24) {
+      blocker.x = 24;
+      blocker.vx = Math.abs(blocker.vx);
+    } else if (blocker.x + blocker.width >= GAME_WIDTH - 24) {
+      blocker.x = GAME_WIDTH - 24 - blocker.width;
+      blocker.vx = -Math.abs(blocker.vx);
+    }
+  }
 }
 
 function render() {
@@ -312,6 +327,7 @@ function render() {
   drawMatchingAreas(ctx, matchingSlots);
   drawPropertyChips(ctx, propertyChips, selectedProperty?.id || null);
   drawElementTray(ctx, elementCards, selectedSymbol);
+  drawBlockers(ctx, blockers);
 
   if (isLevelComplete) {
     drawLevelCompleteOverlay(

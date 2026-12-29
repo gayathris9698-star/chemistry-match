@@ -268,3 +268,28 @@ export function drawLevelCompleteOverlay(ctx, width, height, level, score, mista
   );
   ctx.restore();
 }
+
+export function drawBlockers(ctx, blockers) {
+  for (const blocker of blockers) {
+    ctx.save();
+    ctx.shadowColor = "rgba(245, 158, 11, 0.45)";
+    ctx.shadowBlur = 12;
+
+    drawRoundedRect(ctx, blocker.x, blocker.y, blocker.width, blocker.height, 10);
+    ctx.fillStyle = "rgba(180, 83, 9, 0.85)";
+    ctx.fill();
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      blocker.label,
+      blocker.x + blocker.width / 2,
+      blocker.y + blocker.height / 2 + 4
+    );
+    ctx.restore();
+  }
+}
