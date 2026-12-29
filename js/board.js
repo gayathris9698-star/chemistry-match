@@ -254,7 +254,7 @@ export function drawLevelCompleteOverlay(ctx, width, height, level, score, mista
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 15px system-ui, sans-serif";
   ctx.fillText(
-    level >= 3 ? "All Levels Complete! Master Chemist!" : `Level ${level + 1} Unlocked!`,
+    level >= 4 ? "All Levels Complete! Master Chemist!" : `Level ${level + 1} Unlocked!`,
     width / 2,
     boxY + 130
   );
@@ -266,7 +266,47 @@ export function drawLevelCompleteOverlay(ctx, width, height, level, score, mista
   ctx.fillStyle = "#0f172a";
   ctx.font = "700 16px system-ui, sans-serif";
   ctx.fillText(
-    level >= 3 ? "Play Again" : `Start Level ${level + 1}`,
+    level >= 4 ? "Play Again" : `Start Level ${level + 1}`,
+    buttonRect.x + buttonRect.width / 2,
+    buttonRect.y + 30
+  );
+  ctx.restore();
+}
+
+export function drawTimeUpOverlay(ctx, width, height, level, score, buttonRect) {
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.fillRect(0, 0, width, height);
+
+  const boxW = 400;
+  const boxH = 220;
+  const boxX = (width - boxW) / 2;
+  const boxY = (height - boxH) / 2 - 20;
+
+  drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 16);
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.strokeStyle = "#ef4444";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = "#f87171";
+  ctx.font = "700 26px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("Time's Up!", width / 2, boxY + 56);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "600 16px system-ui, sans-serif";
+  ctx.fillText(`Level ${level}   |   Score: ${score}`, width / 2, boxY + 100);
+
+  drawRoundedRect(ctx, buttonRect.x, buttonRect.y, buttonRect.width, buttonRect.height, 10);
+  ctx.fillStyle = "#ef4444";
+  ctx.fill();
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "700 16px system-ui, sans-serif";
+  ctx.fillText(
+    `Retry Level ${level}`,
     buttonRect.x + buttonRect.width / 2,
     buttonRect.y + 30
   );

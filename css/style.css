@@ -54,6 +54,11 @@ body {
   font-weight: 600;
 }
 
+#timer-text {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
 .canvas-wrapper {
   width: 100%;
   display: flex;

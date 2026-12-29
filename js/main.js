@@ -8,6 +8,7 @@ import {
   drawPropertyChips,
   drawElementTray,
   drawLevelCompleteOverlay,
+  drawTimeUpOverlay,
   drawBlockers,
 } from "./board.js";
 
@@ -15,6 +16,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const statusText = document.getElementById("status-text");
 const scoreText = document.getElementById("score-text");
+const timerText = document.getElementById("timer-text");
 
 const GAME_WIDTH = canvas.width;
 const GAME_HEIGHT = canvas.height;
@@ -101,13 +103,25 @@ let matchingSlots = [];
 let propertyChips = [];
 let elementCards = [];
 
+function updateTimerDisplay() {
+  if (!timerText) return;
+  if (LEVEL_CONFIGS[currentLevel]?.timeLimit) {
+    timerText.textContent = `Time: ${Math.ceil(timeRemaining)}s`;
+  } else {
+    timerText.textContent = "";
+  }
+}
+
 function initLevel(level = 2) {
   currentLevel = level;
   isLevelComplete = false;
+  isTimeUp = false;
   selectedSymbol = null;
   selectedProperty = null;
 
   const config = LEVEL_CONFIGS[level] || LEVEL_CONFIGS[2];
+  timeRemaining = config.timeLimit || 0;
+  updateTimerDisplay();
   const targets = config.targets;
   matchingSlots = targets.map((t, index) => ({
     x: 48 + index * 302,
@@ -225,14 +239,21 @@ function setupInput() {
     input.isMouseDown = true;
     const pos = getCanvasCoords(event);
 
+    if (isTimeUp) {
+      if (isPointInRect(pos.x, pos.y, nextLevelButton)) {
+        initLevel(currentLevel);
+      }
+      return;
+    }
+
     if (isLevelComplete) {
       if (isPointInRect(pos.x, pos.y, nextLevelButton)) {
-        if (currentLevel >= 3) {
+        if (currentLevel >= 4) {
           score = 0;
           incorrectAttempts = 0;
           initLevel(2);
         } else {
-          initLevel(3);
+          initLevel(currentLevel + 1);
         }
       }
       return;
@@ -352,6 +373,14 @@ function setupInput() {
 function update(dt) {
   elapsedTime += dt;
 
+  if (LEVEL_CONFIGS[currentLevel]?.timeLimit && !isLevelComplete && !isTimeUp) {
+    timeRemaining = Math.max(0, timeRemaining - dt);
+    updateTimerDisplay();
+    if (timeRemaining <= 0) {
+      isTimeUp = true;
+    }
+  }
+
   for (const blocker of blockers) {
     blocker.x += blocker.vx * dt;
     blocker.y =
@@ -378,7 +407,16 @@ function render() {
   drawElementTray(ctx, elementCards, selectedSymbol);
   drawBlockers(ctx, blockers);
 
-  if (isLevelComplete) {
+  if (isTimeUp) {
+    drawTimeUpOverlay(
+      ctx,
+      GAME_WIDTH,
+      GAME_HEIGHT,
+      currentLevel,
+      score,
+      nextLevelButton
+    );
+  } else if (isLevelComplete) {
     drawLevelCompleteOverlay(
       ctx,
       GAME_WIDTH,
