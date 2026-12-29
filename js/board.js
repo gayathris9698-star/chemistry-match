@@ -293,11 +293,15 @@ export function drawTimeUpOverlay(ctx, width, height, level, score, buttonRect) 
   ctx.fillStyle = "#f87171";
   ctx.font = "700 26px system-ui, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Time's Up!", width / 2, boxY + 56);
+  ctx.fillText("Time's Up!", width / 2, boxY + 48);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 13px system-ui, sans-serif";
+  ctx.fillText("Challenge Failed — Time Expired", width / 2, boxY + 74);
 
   ctx.fillStyle = "#e2e8f0";
   ctx.font = "600 16px system-ui, sans-serif";
-  ctx.fillText(`Level ${level}   |   Score: ${score}`, width / 2, boxY + 100);
+  ctx.fillText(`Level ${level}   |   Score: ${score}`, width / 2, boxY + 106);
 
   drawRoundedRect(ctx, buttonRect.x, buttonRect.y, buttonRect.width, buttonRect.height, 10);
   ctx.fillStyle = "#ef4444";
