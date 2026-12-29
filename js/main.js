@@ -25,45 +25,6 @@ const input = {
   isMouseDown: false,
 };
 
-const matchingSlots = [
-  {
-    x: 48,
-    y: 56,
-    width: 260,
-    height: 132,
-    label: "Hydrogen",
-    targetSymbol: "H",
-    targetProperty: "Gas • Valence 1",
-    symbolMatched: false,
-    propertyMatched: false,
-    feedback: null,
-  },
-  {
-    x: 350,
-    y: 56,
-    width: 260,
-    height: 132,
-    label: "Oxygen",
-    targetSymbol: "O",
-    targetProperty: "Gas • Valence 2",
-    symbolMatched: false,
-    propertyMatched: false,
-    feedback: null,
-  },
-  {
-    x: 652,
-    y: 56,
-    width: 260,
-    height: 132,
-    label: "Iron",
-    targetSymbol: "Fe",
-    targetProperty: "Solid • Valence 3",
-    symbolMatched: false,
-    propertyMatched: false,
-    feedback: null,
-  },
-];
-
 function shuffleArray(items) {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -266,7 +227,13 @@ function setupInput() {
 
     if (isLevelComplete) {
       if (isPointInRect(pos.x, pos.y, nextLevelButton)) {
-        initLevel(currentLevel === 2 ? 3 : 2);
+        if (currentLevel >= 3) {
+          score = 0;
+          incorrectAttempts = 0;
+          initLevel(2);
+        } else {
+          initLevel(3);
+        }
       }
       return;
     }

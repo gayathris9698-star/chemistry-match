@@ -253,7 +253,11 @@ export function drawLevelCompleteOverlay(ctx, width, height, level, score, mista
 
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 15px system-ui, sans-serif";
-  ctx.fillText(`Level ${level + 1} Unlocked!`, width / 2, boxY + 130);
+  ctx.fillText(
+    level >= 3 ? "All Levels Complete! Master Chemist!" : `Level ${level + 1} Unlocked!`,
+    width / 2,
+    boxY + 130
+  );
 
   drawRoundedRect(ctx, buttonRect.x, buttonRect.y, buttonRect.width, buttonRect.height, 10);
   ctx.fillStyle = "#10b981";
@@ -262,7 +266,7 @@ export function drawLevelCompleteOverlay(ctx, width, height, level, score, mista
   ctx.fillStyle = "#0f172a";
   ctx.font = "700 16px system-ui, sans-serif";
   ctx.fillText(
-    `Start Level ${level + 1}`,
+    level >= 3 ? "Play Again" : `Start Level ${level + 1}`,
     buttonRect.x + buttonRect.width / 2,
     buttonRect.y + 30
   );
